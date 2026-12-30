@@ -7,7 +7,7 @@
 
 using namespace std;
 
-// TV1
+// NV1
 struct Process
 {
     string pid;
@@ -581,7 +581,7 @@ ScheduleResult runFCFS(const vector<Process> &processes)
     return res;
 }
 
-// TV2
+// NV2
  
 class ReadyQueue {
 private:
@@ -711,7 +711,7 @@ ScheduleResult runRoundRobin(const vector<Process>& processes, long long q) {
     return res;
 }
  
-// TV4
+// NV4
 string centerString(const string &text, int width)
 {
     if ((int)text.size() >= width)
