@@ -581,7 +581,136 @@ ScheduleResult runFCFS(const vector<Process> &processes)
     return res;
 }
 
-
+// TV2
+ 
+class ReadyQueue {
+private:
+    struct Node {
+        int value;
+        Node* next;
+        Node(int v) : value(v), next(NULL) {}
+    };
+ 
+    Node* head;
+    Node* tail;
+    int count;  
+ 
+public:
+    ReadyQueue() {
+        head = NULL;
+        tail = NULL;
+        count = 0;
+    }
+ 
+    ~ReadyQueue() {
+        clear();
+    }
+ 
+    void push(int v) {
+        Node* node = new Node(v);
+        if (tail == NULL) {
+            head = tail = node;
+        } else {
+            tail->next = node;
+            tail = node;
+        }
+        count++;
+    }
+ 
+    int front() const {
+        return head->value;
+    }
+ 
+    void pop() {
+        if (head == NULL) return;
+        Node* temp = head;
+        head = head->next;
+        if (head == NULL) tail = NULL;
+        delete temp;
+        count--;
+    }
+ 
+    bool empty() const {
+        return count == 0;
+    }
+ 
+    void clear() {
+        while (head != NULL) {
+            pop();
+        }
+    }
+};
+ 
+ScheduleResult runRoundRobin(const vector<Process>& processes, long long q) {
+    string inputError;
+    if (!validSimulationInput(processes, q, inputError)) return invalidSchedule("Round Robin", inputError);
+    int n = (int)processes.size();
+    vector<Process> sorted = sortByArrival(processes);
+ 
+    ScheduleResult res;
+    res.algoName = "Round Robin (q=" + to_string(q) + ")";
+    res.contextSwitches = 0;
+ 
+    vector<long long> remaining(n);
+    for (int i = 0; i < n; i++) remaining[i] = sorted[i].burst;
+ 
+    vector<long long> firstRun(n, -1);
+    vector<long long> completion(n, 0);
+ 
+    ReadyQueue readyQueue;
+    int nextArrival = 0;
+    int completed = 0;
+    long long currentTime = 0;
+    int lastPidIndex = -1;
+ 
+    while (completed < n) {
+        if (readyQueue.empty()) {
+            if (currentTime < sorted[nextArrival].arrival) {
+                res.gantt.push_back(GanttSlice("IDLE", -1, currentTime, sorted[nextArrival].arrival));
+                currentTime = sorted[nextArrival].arrival;
+            }
+            while (nextArrival < n && sorted[nextArrival].arrival <= currentTime) {
+                readyQueue.push(nextArrival);
+                nextArrival++;
+            }
+        }
+ 
+        int cur = readyQueue.front();
+        readyQueue.pop();
+        const Process& p = sorted[cur];
+ 
+        if (lastPidIndex != -1 && lastPidIndex != p.inputIndex) {
+            res.contextSwitches++;
+        }
+        if (firstRun[p.inputIndex] == -1) {
+            firstRun[p.inputIndex] = currentTime;
+        }
+ 
+        long long runTime = minLL(q, remaining[cur]);
+        res.gantt.push_back(GanttSlice(p.pid, p.inputIndex, currentTime, currentTime + runTime));
+ 
+        currentTime += runTime;
+        remaining[cur] -= runTime;
+        lastPidIndex = p.inputIndex;
+ 
+        while (nextArrival < n && sorted[nextArrival].arrival <= currentTime) {
+            readyQueue.push(nextArrival);
+            nextArrival++;
+        }
+ 
+        if (remaining[cur] > 0) {
+            readyQueue.push(cur);
+        } else {
+            completed++;
+            completion[p.inputIndex] = currentTime;
+        }
+    }
+ 
+    computeSummary(processes, firstRun, completion, res);
+    verifySchedule(processes, res, false);
+    return res;
+}
+ 
 
 
 
@@ -837,8 +966,8 @@ void runMultiQuantum(const vector<Process>& processes, const vector<long long>& 
     vector<ScheduleResult> results;
     results.push_back(runFCFS(processes));
     for (int i = 0; i < (int)qList.size(); i++) {
-        results.push_back(runRoundRobin(processes, qList[i])); // !!! Chua viet ham thuat toan nay
-        // results.push_back("ham cai tien"(processes, qList[i])); // !!! Chua viet ham thuat toan nay
+        results.push_back(runRoundRobin(processes, qList[i])); 
+        // results.push_back("ham cai tien"(processes, qList[i])); 
     }
     printComparisonTable("DANH GIA DA LUONG TU (SO SANH NHIEU GIA TRI q)", results);
 }
@@ -956,8 +1085,8 @@ int runAllTests() {
         }
 
         ScheduleResult fcfs = runFCFS(procs);
-        ScheduleResult rr = runRoundRobin(procs, q); // !!! Chua viet ham thuat toan nay
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult rr = runRoundRobin(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); 
 
         bool match = (absDouble(fcfs.avgWaiting - expectedList[i].fcfsW) < 1e-9) &&
                      (absDouble(rr.avgWaiting - expectedList[i].rrW) < 1e-9) &&
@@ -996,8 +1125,8 @@ int runAllTests() {
         }
 
         ScheduleResult fcfs = runFCFS(procs);
-        ScheduleResult rr = runRoundRobin(procs, q); // !!! Chua viet ham thuat toan nay
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult rr = runRoundRobin(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); 
         bool ok = matchesCustom(fcfs, customExpected[i].values[0])
                && matchesCustom(rr, customExpected[i].values[1])
                && matchesCustom(imp, customExpected[i].values[2]);
@@ -1166,8 +1295,8 @@ int main(int argc, char* argv[]) {
         }
         printRules();
         ScheduleResult fcfs = runFCFS(procs);
-        ScheduleResult rr = runRoundRobin(procs, q); // !!! Chua viet ham thuat toan nay
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult rr = runRoundRobin(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); 
         printGanttChart(fcfs); printProcessTable(fcfs);
         printGanttChart(rr);   printProcessTable(rr);
         printGanttChart(imp);  printProcessTable(imp);
@@ -1266,8 +1395,8 @@ int main(int argc, char* argv[]) {
                 continue;
             }
             ScheduleResult fcfs = runFCFS(processes);
-            ScheduleResult rr = runRoundRobin(processes, quantum); // !!! Chua viet ham thuat toan nay
-            // ScheduleResult imp = "ham cai tien"(processes, quantum); // !!! Chua viet ham thuat toan nay
+            ScheduleResult rr = runRoundRobin(processes, quantum); 
+            // ScheduleResult imp = "ham cai tien"(processes, quantum);
 
             printGanttChart(fcfs); printProcessTable(fcfs);
             printGanttChart(rr);   printProcessTable(rr);
