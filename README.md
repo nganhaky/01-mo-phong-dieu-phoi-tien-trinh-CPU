@@ -151,7 +151,7 @@ Waiting trung bình lần lượt là 2 và 1,5. Chương trình đếm lần đ
 
 | Thành viên | Công việc |
 | --- | --- |
+| A38555 Nguyễn Phúc Thịnh | Phân tích hạn chế, cài đặt hàm cải tiến và đánh giá |
 | A53187 Tống Trang Trà | Đọc và kiểm tra dữ liệu, FCFS, tính chỉ số |
 | A53302 Trần Đức Huy |  |
-| A38555 Nguyễn Phúc Thịnh | Phân tích hạn chế, cài đặt hàm cải tiến và đánh giá |
 | A52695 Lê Ngân Hà | Giao diện console, Gantt, kiểm thử và bảng so sánh |
