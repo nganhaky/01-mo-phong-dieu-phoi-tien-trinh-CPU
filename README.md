@@ -115,7 +115,7 @@ Gọi $n$ là số tiến trình và $D = \sum_{i=1}^{n} \lceil B_i / q \rceil$ 
 | :--- | :--- | :--- | :--- |
 | **FCFS** | Mảng động sắp xếp ổn định | $O(n \log n)$ | $O(n)$ |
 | **Round Robin (RR)** | ... | $O()$ | $O()$ |
-| **RR-HRRN (Cải tiến)** | ... | $O( \cdot n)$ | $O()$ |
+| **ham cai tien(Cải tiến)** | ... | $O()$ | $O()$ |
 
 Khâu kiểm tra PID trùng dùng duyệt danh sách nên có thể mất $O(n²)$. Chi phí in kết quả phụ thuộc lượng dữ liệu hiển thị.
 
