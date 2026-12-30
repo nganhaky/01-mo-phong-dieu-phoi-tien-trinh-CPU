@@ -711,9 +711,6 @@ ScheduleResult runRoundRobin(const vector<Process>& processes, long long q) {
     return res;
 }
  
-
-
-
 // TV4
 string centerString(const string &text, int width)
 {
@@ -967,7 +964,7 @@ void runMultiQuantum(const vector<Process>& processes, const vector<long long>& 
     results.push_back(runFCFS(processes));
     for (int i = 0; i < (int)qList.size(); i++) {
         results.push_back(runRoundRobin(processes, qList[i])); 
-        // results.push_back("ham cai tien"(processes, qList[i])); 
+        // results.push_back("ham cai tien"(processes, qList[i])); // !!! Chua viet ham thuat toan nay
     }
     printComparisonTable("DANH GIA DA LUONG TU (SO SANH NHIEU GIA TRI q)", results);
 }
@@ -1086,7 +1083,7 @@ int runAllTests() {
 
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
 
         bool match = (absDouble(fcfs.avgWaiting - expectedList[i].fcfsW) < 1e-9) &&
                      (absDouble(rr.avgWaiting - expectedList[i].rrW) < 1e-9) &&
@@ -1126,7 +1123,7 @@ int runAllTests() {
 
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
         bool ok = matchesCustom(fcfs, customExpected[i].values[0])
                && matchesCustom(rr, customExpected[i].values[1])
                && matchesCustom(imp, customExpected[i].values[2]);
@@ -1296,7 +1293,7 @@ int main(int argc, char* argv[]) {
         printRules();
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); 
+        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
         printGanttChart(fcfs); printProcessTable(fcfs);
         printGanttChart(rr);   printProcessTable(rr);
         printGanttChart(imp);  printProcessTable(imp);
@@ -1396,7 +1393,7 @@ int main(int argc, char* argv[]) {
             }
             ScheduleResult fcfs = runFCFS(processes);
             ScheduleResult rr = runRoundRobin(processes, quantum); 
-            // ScheduleResult imp = "ham cai tien"(processes, quantum);
+            // ScheduleResult imp = "ham cai tien"(processes, quantum); // !!! Chua viet ham thuat toan nay
 
             printGanttChart(fcfs); printProcessTable(fcfs);
             printGanttChart(rr);   printProcessTable(rr);
