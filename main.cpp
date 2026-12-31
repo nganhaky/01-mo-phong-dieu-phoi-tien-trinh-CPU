@@ -710,6 +710,102 @@ ScheduleResult runRoundRobin(const vector<Process>& processes, long long q) {
     verifySchedule(processes, res, false);
     return res;
 }
+
+// NV3
+bool isBetterHRRN(const Process& pA, long long remA,
+                  const Process& pB, long long remB,
+                  long long currentTime) {
+    long long waitA = (currentTime - pA.arrival) - (pA.burst - remA);
+    long long waitB = (currentTime - pB.arrival) - (pB.burst - remB);
+
+    long double lhs = (long double)waitA * remB;
+    long double rhs = (long double)waitB * remA;
+    if (lhs != rhs) return lhs > rhs;
+
+    if (remA != remB) return remA < remB;
+    if (pA.arrival != pB.arrival) return pA.arrival < pB.arrival;
+    return pA.inputIndex < pB.inputIndex;
+}
+
+ScheduleResult runRRHRRN(const vector<Process>& processes, long long q) {
+    string inputError;
+    if (!validSimulationInput(processes, q, inputError)) return invalidSchedule("RR-HRRN", inputError);
+    int n = (int)processes.size();
+    vector<Process> sorted = sortByArrival(processes);
+
+    ScheduleResult res;
+    res.algoName = "RR-HRRN (q=" + to_string(q) + ")";
+    res.contextSwitches = 0;
+
+    vector<long long> remaining(n);
+    for (int i = 0; i < n; i++) remaining[i] = sorted[i].burst;
+
+    vector<long long> firstRun(n, -1);
+    vector<long long> completion(n, 0);
+
+    vector<int> readyList;
+    int nextArrival = 0;
+    int completed = 0;
+    long long currentTime = 0;
+    int lastPidIndex = -1;
+
+    while (completed < n) {
+        if (readyList.empty()) {
+            if (currentTime < sorted[nextArrival].arrival) {
+                res.gantt.push_back(GanttSlice("IDLE", -1, currentTime, sorted[nextArrival].arrival));
+                currentTime = sorted[nextArrival].arrival;
+            }
+            while (nextArrival < n && sorted[nextArrival].arrival <= currentTime) {
+                readyList.push_back(nextArrival);
+                nextArrival++;
+            }
+        }
+
+        int bestPos = 0;
+        for (int i = 1; i < (int)readyList.size(); i++) {
+            int cand = readyList[i];
+            int best = readyList[bestPos];
+            if (isBetterHRRN(sorted[cand], remaining[cand], sorted[best], remaining[best], currentTime)) {
+                bestPos = i;
+            }
+        }
+
+        int cur = readyList[bestPos];
+        readyList[bestPos] = readyList.back();
+        readyList.pop_back();
+        const Process& p = sorted[cur];
+
+        if (lastPidIndex != -1 && lastPidIndex != p.inputIndex) {
+            res.contextSwitches++;
+        }
+        if (firstRun[p.inputIndex] == -1) {
+            firstRun[p.inputIndex] = currentTime;
+        }
+
+        long long runTime = minLL(q, remaining[cur]);
+        res.gantt.push_back(GanttSlice(p.pid, p.inputIndex, currentTime, currentTime + runTime));
+
+        currentTime += runTime;
+        remaining[cur] -= runTime;
+        lastPidIndex = p.inputIndex;
+
+        while (nextArrival < n && sorted[nextArrival].arrival <= currentTime) {
+            readyList.push_back(nextArrival);
+            nextArrival++;
+        }
+
+        if (remaining[cur] > 0) {
+            readyList.push_back(cur);
+        } else {
+            completed++;
+            completion[p.inputIndex] = currentTime;
+        }
+    }
+
+    computeSummary(processes, firstRun, completion, res);
+    verifySchedule(processes, res, false);
+    return res;
+}
  
 // NV4
 string centerString(const string &text, int width)
@@ -1083,7 +1179,7 @@ int runAllTests() {
 
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult imp = runRRHRRN(procs, q);
 
         bool match = (absDouble(fcfs.avgWaiting - expectedList[i].fcfsW) < 1e-9) &&
                      (absDouble(rr.avgWaiting - expectedList[i].rrW) < 1e-9) &&
@@ -1123,7 +1219,7 @@ int runAllTests() {
 
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult imp = runRRHRRN(procs, q);
         bool ok = matchesCustom(fcfs, customExpected[i].values[0])
                && matchesCustom(rr, customExpected[i].values[1])
                && matchesCustom(imp, customExpected[i].values[2]);
@@ -1293,7 +1389,7 @@ int main(int argc, char* argv[]) {
         printRules();
         ScheduleResult fcfs = runFCFS(procs);
         ScheduleResult rr = runRoundRobin(procs, q); 
-        // ScheduleResult imp = "ham cai tien"(procs, q); // !!! Chua viet ham thuat toan nay
+        ScheduleResult imp = runRRHRRN(procs, q);
         printGanttChart(fcfs); printProcessTable(fcfs);
         printGanttChart(rr);   printProcessTable(rr);
         printGanttChart(imp);  printProcessTable(imp);
@@ -1393,7 +1489,7 @@ int main(int argc, char* argv[]) {
             }
             ScheduleResult fcfs = runFCFS(processes);
             ScheduleResult rr = runRoundRobin(processes, quantum); 
-            // ScheduleResult imp = "ham cai tien"(processes, quantum); // !!! Chua viet ham thuat toan nay
+            ScheduleResult imp = runRRHRRN(processes, quantum);
 
             printGanttChart(fcfs); printProcessTable(fcfs);
             printGanttChart(rr);   printProcessTable(rr);
