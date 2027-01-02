@@ -580,6 +580,9 @@ ScheduleResult runFCFS(const vector<Process> &processes)
     verifySchedule(processes, res, true);
     return res;
 }
+long long minLL(long long a, long long b) {
+    return (a < b) ? a : b;
+}
 
 // NV2
  
