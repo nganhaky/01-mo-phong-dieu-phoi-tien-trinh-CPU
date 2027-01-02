@@ -1075,10 +1075,6 @@ double absDouble(double x) {
     return (x < 0.0) ? -x : x;
 }
 
-long long minLL(long long a, long long b) {
-    return (a < b) ? a : b;
-}
-
 double parseDouble(const string& s) {
     double result = 0.0;
     double fraction = 0.1;
